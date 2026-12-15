@@ -97,7 +97,7 @@ export function MainLayout() {
               <ListItemIcon sx={{ minWidth: 38 }}>{item.icon}</ListItemIcon>
               <ListItemText
                 primary={item.label}
-                primaryTypographyProps={{ fontSize: 14, fontWeight: isSelected ? 600 : 500 }}
+                slotProps={{ primary: { sx: { fontSize: 14, fontWeight: isSelected ? 600 : 500 } } }}
               />
             </ListItemButton>
           );
@@ -193,4 +193,4 @@ export function MainLayout() {
       </Box>
     </Box>
   );
-}
+}
