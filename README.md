@@ -46,10 +46,10 @@ Aplikacja webowa, która w jednym miejscu obsługuje:
 | Nr | Dokument | Status |
 |---|---|---|
 | 01 | [Karta projektu](docs/01-karta-projektu.md) ([PDF](docs/01-karta-projektu.pdf)) | ✅ gotowe |
-| 02 | Specyfikacja wymagań | ⏳ do 08.12.2026 |
+| 02 | [Specyfikacja wymagań](docs/02-specyfikacja-wymagan.md) (wymagania modułów w [docs/robocze](docs/robocze)) | ✅ gotowe |
 | 03 | Harmonogram i WBS | ⏳ |
 | 04 | Rejestr ryzyk | ⏳ |
-| 05 | Projekt systemu (architektura MVC, ERD, UML, makiety) | ⏳ |
+| 05 | [Projekt systemu](docs/05-projekt-systemu.md) (architektura MVC, ERD, API, role) | ✅ gotowe; diagramy draw.io i makiety w toku |
 | 06 | Plan testów i raport z testów | ⏳ |
 | 07 | Plan wdrożenia i utrzymania | ⏳ |
 | 08 | Raport zamknięcia projektu | ⏳ |
@@ -65,7 +65,8 @@ app/    kod aplikacji
 
 - Do gałęzi `main` zmiany trafiają wyłącznie przez pull request, sprawdzony przez inną osobę z zespołu.
 - Gałęzie nazywamy według modułu, np. `feature/najem-umowy`, `fix/rezerwacje-blokada`.
-- Zadania prowadzimy na tablicy w Jira; numer zadania dopisujemy w opisie commita.
+- Zadania prowadzimy na [tablicy w Jira](https://lokalhub.atlassian.net/jira/software/projects/LH/boards/1); numer zadania dopisujemy w opisie commita.
+- Makiety ekranów: [Figma – LokalHub makiety](https://www.figma.com/design/a4ScZDGUuktyGBlai8qRAZ).
 
 ## Narzędzia
 
