@@ -265,7 +265,7 @@ Słownik statusów lokalu (tak samo w API, bazie i interfejsie):
 Reguły pilnowane w bazie, nie tylko w interfejsie:
 
 * jedna aktywna rezerwacja na lokal – unikalny indeks na `Reservation(UnitId)` dla `Status = Active` (w MySQL przez kolumnę wyliczaną) oraz transakcja przy zapisie,
-* unikalny numer lokalu w budynku – indeks na `Unit(FloorId → BuildingId, Number)`,
+* unikalny numer lokalu na piętrze – indeks na `Unit(FloorId, Number)` (numer zawiera oznaczenie budynku, np. A.3.04),
 * `UnitPrice` i `UnitHistory` tylko dopisujemy, nigdy nie edytujemy i nie usuwamy.
 
 ## 4. API

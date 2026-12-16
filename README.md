@@ -61,6 +61,28 @@ docs/   dokumentacja projektu
 app/    kod aplikacji
 ```
 
+## Uruchomienie lokalne
+
+Wymagane: .NET 10 SDK, Node.js LTS, MySQL 8.4.
+
+**Back-end** (`app/backend`):
+
+```
+dotnet tool install --global dotnet-ef
+dotnet user-secrets set "ConnectionStrings:Default" "server=localhost;port=3306;database=lokalhub;user=root;password=TWOJE_HASLO"
+dotnet ef database update
+dotnet run
+```
+
+Narzędzie `dotnet-ef` instaluje się raz na komputerze. Hasło do bazy zostaje tylko u Ciebie (user-secrets), nie trafia do repozytorium. Po zmianie modelu danych: `dotnet ef migrations add NazwaZmiany`, potem `dotnet ef database update`.
+
+**Front-end** (`app/frontend`):
+
+```
+npm install
+npm run dev
+```
+
 ## Zasady pracy
 
 - Do gałęzi `main` zmiany trafiają wyłącznie przez pull request, sprawdzony przez inną osobę z zespołu.
