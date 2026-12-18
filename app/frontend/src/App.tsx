@@ -3,6 +3,7 @@ import { CssBaseline, ThemeProvider } from '@mui/material';
 import { appTheme } from './theme/theme';
 import { MainLayout } from './components/layout/MainLayout';
 import { PlaceholderPage } from './pages/PlaceholderPage';
+import { SalesPage } from './pages/sprzedaz/SalesPage';
 
 export function App() {
   return (
@@ -41,16 +42,7 @@ export function App() {
                 />
               }
             />
-            <Route
-              path="/sprzedaz"
-              element={
-                <PlaceholderPage
-                  title="Sprzedaż: klienci, rezerwacje, umowy, transze"
-                  owner="Jakub Kalinowski"
-                  description="Obsługa procesu sprzedaży lokali, rezerwacji czasowych i harmonogramów transz."
-                />
-              }
-            />
+            <Route path="/sprzedaz" element={<SalesPage />} />
             <Route
               path="/najem"
               element={
