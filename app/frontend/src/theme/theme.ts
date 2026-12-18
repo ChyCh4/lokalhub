@@ -4,12 +4,12 @@ export const appTheme = createTheme({
   palette: {
     mode: 'light',
     primary: {
-      main: '#1E3A5F',      // Główny granat (do podmiany pod Figmę)
+      main: '#1E3A5F',
       light: '#2F5585',
       dark: '#132640',
     },
     secondary: {
-      main: '#0D9488',      // Akcent (np. statusy dostępności / CTA)
+      main: '#0D9488',
     },
     background: {
       default: '#F4F6F8',

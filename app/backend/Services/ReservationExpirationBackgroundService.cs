@@ -1,8 +1,5 @@
 namespace LokalHub.Api.Services;
 
-/// <summary>
-/// Periodically expires overdue active reservations and releases their units back to Available.
-/// </summary>
 public sealed class ReservationExpirationBackgroundService(
     IServiceScopeFactory scopeFactory,
     ILogger<ReservationExpirationBackgroundService> logger) : BackgroundService
@@ -36,7 +33,7 @@ public sealed class ReservationExpirationBackgroundService(
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
-            // Graceful shutdown.
+            return;
         }
         catch (Exception ex)
         {

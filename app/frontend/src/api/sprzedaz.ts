@@ -16,7 +16,6 @@ export interface SalesDataResult<T> {
   usingSampleData: boolean;
 }
 
-// Initial sample data used until backend API + MySQL are running locally.
 const sampleUnits: SalesUnitCard[] = [
   {
     id: 1,

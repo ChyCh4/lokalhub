@@ -71,7 +71,6 @@ export function ReservationsTab({
 
   return (
     <Stack spacing={3}>
-      {/* Przykładowe karty lokali do zakładania rezerwacji bezpośrednio z karty lokalu */}
       <Paper sx={{ p: 2.5 }}>
         <Stack
           direction={{ xs: 'column', sm: 'row' }}

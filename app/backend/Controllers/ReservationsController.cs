@@ -6,7 +6,6 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace LokalHub.Api.Controllers;
 
-// TODO (LH-17): [Authorize(Roles = "Administrator,Zarząd,Kierownik sprzedaży,Handlowiec")]
 [Route("api/reservations")]
 public sealed class ReservationsController(ReservationService reservationService) : ApiControllerBase
 {

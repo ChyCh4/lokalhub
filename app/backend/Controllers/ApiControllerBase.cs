@@ -3,9 +3,6 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace LokalHub.Api.Controllers;
 
-/// <summary>
-/// Base controller providing consistent ProblemDetails responses from service results.
-/// </summary>
 [ApiController]
 public abstract class ApiControllerBase : ControllerBase
 {

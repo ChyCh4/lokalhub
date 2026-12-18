@@ -1,8 +1,5 @@
 namespace LokalHub.Api.Services;
 
-/// <summary>
-/// Represents the outcome of a service operation with an HTTP status code and optional Polish error detail.
-/// </summary>
 public sealed record ServiceResult<T>(bool IsSuccess, int StatusCode, T? Value, string? ErrorDetail)
 {
     public static ServiceResult<T> Ok(T value) => new(true, StatusCodes.Status200OK, value, null);

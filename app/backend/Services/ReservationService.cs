@@ -7,9 +7,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace LokalHub.Api.Services;
 
-/// <summary>
-/// Manages unit reservations with transactional double-booking prevention and automatic expiration.
-/// </summary>
 public sealed class ReservationService(AppDbContext db)
 {
     public async Task<List<ReservationDto>> GetAllAsync(
@@ -145,7 +142,6 @@ public sealed class ReservationService(AppDbContext db)
         catch (DbUpdateException)
         {
             await transaction.RollbackAsync(ct);
-            // Unique index on Reservation.ActiveUnitId protects against concurrent double reservations.
             return ServiceResult<ReservationDto>.Conflict($"Lokal {unit.Number} został właśnie zarezerwowany przez innego użytkownika.");
         }
 
