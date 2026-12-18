@@ -1,4 +1,6 @@
+using System.Text.Json.Serialization;
 using LokalHub.Api.Data;
+using LokalHub.Api.Services;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -8,7 +10,16 @@ var connectionString = builder.Configuration.GetConnectionString("Default")
 
 builder.Services.AddDbContext<AppDbContext>(options => options.UseMySQL(connectionString));
 
-builder.Services.AddControllers();
+builder.Services.AddScoped<ClientService>();
+builder.Services.AddScoped<ReservationService>();
+builder.Services.AddHostedService<ReservationExpirationBackgroundService>();
+
+builder.Services.AddProblemDetails();
+builder.Services.AddControllers()
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+    });
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
