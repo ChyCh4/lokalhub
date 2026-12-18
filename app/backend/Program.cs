@@ -14,6 +14,9 @@ builder.Services.AddScoped<ClientService>();
 builder.Services.AddScoped<ReservationService>();
 builder.Services.AddHostedService<ReservationExpirationBackgroundService>();
 
+builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
+    policy.WithOrigins("http://localhost:5173").AllowAnyHeader().AllowAnyMethod()));
+
 builder.Services.AddProblemDetails();
 builder.Services.AddControllers()
     .AddJsonOptions(options =>
@@ -30,6 +33,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.UseCors();
 
 app.UseAuthorization();
 

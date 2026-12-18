@@ -114,7 +114,6 @@ export function MainLayout() {
 
   return (
     <Box sx={{ display: 'flex', minHeight: '100vh', bgcolor: 'background.default' }}>
-      {/* Górny pasek */}
       <AppBar
         position="fixed"
         color="inherit"
@@ -149,7 +148,6 @@ export function MainLayout() {
         </Toolbar>
       </AppBar>
 
-      {/* Menu boczne (Mobile + Desktop) */}
       <Box component="nav" sx={{ width: { md: DRAWER_WIDTH }, flexShrink: { md: 0 } }}>
         <Drawer
           variant="temporary"
@@ -179,7 +177,6 @@ export function MainLayout() {
         </Drawer>
       </Box>
 
-      {/* Główny obszar roboczy */}
       <Box
         component="main"
         sx={{
@@ -193,4 +190,4 @@ export function MainLayout() {
       </Box>
     </Box>
   );
-}
+}

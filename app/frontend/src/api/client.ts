@@ -26,15 +26,11 @@ export async function apiRequest<T>(path: string, init?: RequestInit): Promise<T
 
   if (!response.ok) {
     let message = `Błąd żądania (HTTP ${response.status}).`;
-    try {
-      const payload = (await response.json()) as ProblemDetailsPayload;
-      if (payload.detail) {
-        message = payload.detail;
-      } else if (payload.title) {
-        message = payload.title;
-      }
-    } catch {
-      // Response body is not JSON; keep default message.
+    const payload = (await response.json().catch(() => null)) as ProblemDetailsPayload | null;
+    if (payload?.detail) {
+      message = payload.detail;
+    } else if (payload?.title) {
+      message = payload.title;
     }
 
     throw new ApiError(response.status, message);

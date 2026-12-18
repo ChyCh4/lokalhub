@@ -6,9 +6,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace LokalHub.Api.Services;
 
-/// <summary>
-/// Manages client records, validation, and client history queries.
-/// </summary>
 public sealed class ClientService(AppDbContext db)
 {
     public async Task<List<ClientDto>> GetAllAsync(string? search, ClientKind? kind, CancellationToken ct)
