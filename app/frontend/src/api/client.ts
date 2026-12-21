@@ -1,4 +1,6 @@
-const API_BASE_URL = (import.meta.env.VITE_API_URL as string | undefined) ?? 'http://localhost:5089';
+// Na serwerze front-end i API mają ten sam adres, więc adres API jest pusty.
+const API_BASE_URL =
+  (import.meta.env.VITE_API_URL as string | undefined) ?? (import.meta.env.DEV ? 'http://localhost:5089' : '');
 
 export class ApiError extends Error {
   status: number;

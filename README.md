@@ -83,6 +83,10 @@ npm install
 npm run dev
 ```
 
+## Serwer testowy
+
+Instrukcja postawienia serwera i wgrywania nowych wersji: [app/serwer/README.md](app/serwer/README.md).
+
 ## Zasady pracy
 
 - Do gałęzi `main` zmiany trafiają wyłącznie przez pull request, sprawdzony przez inną osobę z zespołu.
