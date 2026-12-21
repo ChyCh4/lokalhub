@@ -239,6 +239,7 @@ erDiagram
         string TechnicianId FK
         datetime CreatedAt
         date DueDate
+        datetime ClosedAt
         decimal QuoteAmount "wycena zmiany lokatorskiej"
         string QuoteDecision "Pending, Accepted, Rejected"
         string Resolution "opis wykonanych prac"

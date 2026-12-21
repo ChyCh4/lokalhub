@@ -14,6 +14,7 @@ public class Ticket
     public string? TechnicianId { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateOnly? DueDate { get; set; }
+    public DateTime? ClosedAt { get; set; }
     public decimal? QuoteAmount { get; set; }
     public QuoteDecision? QuoteDecision { get; set; }
     public string? Resolution { get; set; }

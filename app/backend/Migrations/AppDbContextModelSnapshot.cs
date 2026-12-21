@@ -201,7 +201,7 @@ namespace LokalHub.Api.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    b.Property<DateOnly>("Date")
+                    b.Property<DateTime>("Date")
                         .HasColumnType("date");
 
                     b.Property<decimal>("Deductions")
@@ -260,7 +260,7 @@ namespace LokalHub.Api.Migrations
                         .HasPrecision(12, 2)
                         .HasColumnType("decimal(12,2)");
 
-                    b.Property<DateOnly>("DueDate")
+                    b.Property<DateTime>("DueDate")
                         .HasColumnType("date");
 
                     b.Property<int>("SaleContractId")
@@ -319,7 +319,7 @@ namespace LokalHub.Api.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("varchar(255)");
 
-                    b.Property<DateOnly>("ReadAt")
+                    b.Property<DateTime>("ReadAt")
                         .HasColumnType("date");
 
                     b.Property<int>("UnitId")
@@ -349,7 +349,7 @@ namespace LokalHub.Api.Migrations
                     b.Property<int?>("InstallmentId")
                         .HasColumnType("int");
 
-                    b.Property<DateOnly>("PaidAt")
+                    b.Property<DateTime>("PaidAt")
                         .HasColumnType("date");
 
                     b.Property<int?>("RentChargeId")
@@ -379,7 +379,7 @@ namespace LokalHub.Api.Migrations
                         .HasMaxLength(2000)
                         .HasColumnType("varchar(2000)");
 
-                    b.Property<DateOnly>("ReportDate")
+                    b.Property<DateTime>("ReportDate")
                         .HasColumnType("date");
 
                     b.Property<string>("Status")
@@ -401,7 +401,7 @@ namespace LokalHub.Api.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    b.Property<DateOnly>("DueDate")
+                    b.Property<DateTime>("DueDate")
                         .HasColumnType("date");
 
                     b.Property<string>("Period")
@@ -446,7 +446,7 @@ namespace LokalHub.Api.Migrations
                         .HasPrecision(12, 2)
                         .HasColumnType("decimal(12,2)");
 
-                    b.Property<DateOnly>("EndDate")
+                    b.Property<DateTime>("EndDate")
                         .HasColumnType("date");
 
                     b.Property<string>("Number")
@@ -461,7 +461,7 @@ namespace LokalHub.Api.Migrations
                         .HasPrecision(12, 2)
                         .HasColumnType("decimal(12,2)");
 
-                    b.Property<DateOnly>("StartDate")
+                    b.Property<DateTime>("StartDate")
                         .HasColumnType("date");
 
                     b.Property<string>("Status")
@@ -518,7 +518,7 @@ namespace LokalHub.Api.Migrations
                     b.Property<int>("UnitId")
                         .HasColumnType("int");
 
-                    b.Property<DateOnly>("ValidUntil")
+                    b.Property<DateTime>("ValidUntil")
                         .HasColumnType("date");
 
                     b.HasKey("Id");
@@ -565,7 +565,7 @@ namespace LokalHub.Api.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("varchar(255)");
 
-                    b.Property<DateOnly>("SignedAt")
+                    b.Property<DateTime>("SignedAt")
                         .HasColumnType("date");
 
                     b.Property<int>("UnitId")
@@ -594,6 +594,9 @@ namespace LokalHub.Api.Migrations
                     b.Property<int?>("ClientId")
                         .HasColumnType("int");
 
+                    b.Property<DateTime?>("ClosedAt")
+                        .HasColumnType("datetime(6)");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime(6)");
 
@@ -602,7 +605,7 @@ namespace LokalHub.Api.Migrations
                         .HasMaxLength(4000)
                         .HasColumnType("varchar(4000)");
 
-                    b.Property<DateOnly?>("DueDate")
+                    b.Property<DateTime?>("DueDate")
                         .HasColumnType("date");
 
                     b.Property<string>("Kind")
@@ -766,7 +769,7 @@ namespace LokalHub.Api.Migrations
                     b.Property<int>("UnitId")
                         .HasColumnType("int");
 
-                    b.Property<DateOnly>("ValidFrom")
+                    b.Property<DateTime>("ValidFrom")
                         .HasColumnType("date");
 
                     b.HasKey("Id");
