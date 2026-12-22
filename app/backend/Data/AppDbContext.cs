@@ -1,6 +1,7 @@
 using LokalHub.Api.Models;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace LokalHub.Api.Data;
 
@@ -29,7 +30,14 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
         configurationBuilder.Properties<string>().HaveMaxLength(255);
         configurationBuilder.Properties<decimal>().HavePrecision(12, 2);
         configurationBuilder.Properties<Enum>().HaveConversion<string>().HaveMaxLength(32);
+
+        // MySql.EntityFrameworkCore zwraca kolumny DATE jako DateTime i bez konwersji odczyt DateOnly kończy się wyjątkiem.
+        configurationBuilder.Properties<DateOnly>().HaveConversion<DateOnlyToDateTimeConverter>().HaveColumnType("date");
     }
+
+    private sealed class DateOnlyToDateTimeConverter() : ValueConverter<DateOnly, DateTime>(
+        date => date.ToDateTime(TimeOnly.MinValue),
+        dateTime => DateOnly.FromDateTime(dateTime));
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

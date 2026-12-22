@@ -14,6 +14,7 @@ builder.Services.AddDbContext<AppDbContext>(options => options.UseMySQL(connecti
 
 builder.Services.AddScoped<ClientService>();
 builder.Services.AddScoped<ReservationService>();
+builder.Services.AddScoped<TicketService>();
 builder.Services.AddHostedService<ReservationExpirationBackgroundService>();
 
 builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
