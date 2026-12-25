@@ -23,6 +23,21 @@ public sealed class RentalContractService(AppDbContext db)
         return new { units, clients, canEdit };
     }
 
+    public async Task<ServiceResult<object>> TenantAsync(int clientId, CancellationToken ct)
+    {
+        var contracts = await ListAsync(null, clientId, false, false, ct);
+        if (contracts.Count == 0) return ServiceResult<object>.NotFound("Nie znaleziono najemcy.");
+        var charges = await db.RentCharges.Where(c => c.RentalContract.ClientId == clientId)
+            .OrderByDescending(c => c.DueDate)
+            .Select(c => new { c.Id, c.Period, c.RentalContract.Number, Total = c.Rent + c.Utilities,
+                c.DueDate, c.Status }).ToListAsync(ct);
+        var tickets = await db.Tickets.Where(t => t.ClientId == clientId &&
+                db.RentalContracts.Any(c => c.ClientId == clientId && c.UnitId == t.UnitId))
+            .OrderByDescending(t => t.CreatedAt)
+            .Select(t => new { t.Id, t.Title, t.Status }).ToListAsync(ct);
+        return ServiceResult<object>.Ok(new { contracts, charges, tickets });
+    }
+
     public async Task<List<RentalRow>> ListAsync(int? unitId, int? clientId, bool ending,
         bool overdue, CancellationToken ct, int? id = null)
     {

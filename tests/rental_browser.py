@@ -7,6 +7,8 @@ with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=os.getenv('TEST_CHROMIUM'))
     page = browser.new_page(viewport={"width": 1366, "height": 900})
     page.set_default_timeout(7000)
+    page.route(sys.argv[1] + '/api/**', lambda route: route.continue_(
+        headers={**route.request.headers, 'Authorization': 'Bearer ' + os.environ['LH_TEST_TOKEN']}))
     page.goto(sys.argv[1] + '/najem')
 
     def click(name):
@@ -37,4 +39,11 @@ with sync_playwright() as pw:
     expect(row).to_contain_text('01.02.2091')
     page.reload()
     expect(row).to_contain_text('01.02.2091')
+    row.get_by_role('button', name='Zakończ', exact=True).click()
+    click('Potwierdź zakończenie')
+    expect(page.get_by_text('Wymagany jest zatwierdzony protokół zwrotu lokalu.')).to_be_visible()
+    click('Anuluj')
+    row.get_by_role('button', name='Test Najem').click()
+    expect(page.get_by_role('dialog')).to_contain_text('2025-01')
+    expect(page.get_by_role('dialog')).to_contain_text('E2E-01')
     print('PASS Chromium -> React -> ASP.NET Core -> MySQL')

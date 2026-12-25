@@ -15,6 +15,10 @@ public sealed class RentalContractsController(RentalContractService service)
         bool ending = false, bool overdue = false)
         => Ok(await service.ListAsync(unitId, clientId, ending, overdue, ct));
 
+    [HttpGet("tenants/{clientId:int}")]
+    public async Task<IActionResult> Tenant(int clientId, CancellationToken ct)
+        => FromResult(await service.TenantAsync(clientId, ct));
+
     [HttpGet("options")]
     public async Task<IActionResult> Options(CancellationToken ct) => Ok(await service.OptionsAsync(User.IsInRole("Administrator") || User.IsInRole("Opiekun najmu"), ct));
 

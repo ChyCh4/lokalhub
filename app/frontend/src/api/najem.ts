@@ -27,7 +27,7 @@ function sample(input: ContractInput, id: number): Contract {
     unit: options.units.find(x => x.id === input.unitId)!.label,
     client: options.clients.find(x => x.id === input.clientId)!.label };
 }
-let rows = demo ? [30, 95].map((n, i) => ({
+let rows: Contract[] = demo ? [30, 95].map((n, i) => ({
   ...sample({ number: 'N/0' + (i + 1), clientId: i + 1, unitId: i + 1, startDate: date(-270),
     endDate: date(n), rent: 2800 + 500 * i, deposit: 3000, paymentDay: 10 }, i + 1),
   overdue: i === 1,
@@ -36,7 +36,7 @@ let rows = demo ? [30, 95].map((n, i) => ({
 export async function loadRentals(signal: AbortSignal): Promise<[Contract[], Options]> {
   if (!demo) return Promise.all([apiRequest<Contract[]>(path, { signal }),
     apiRequest<Options>(path + '/options', { signal })]);
-  return [rows, { ...options, units: options.units.filter(u => !rows.some(r => r.unitId === u.id)) }];
+  return [rows, { ...options, units: options.units.filter(u => !rows.some(r => r.unitId === u.id && r.status === 'Active')) }];
 }
 
 export async function saveRental(input: ContractInput, current?: Contract) {
@@ -55,4 +55,23 @@ export async function saveRental(input: ContractInput, current?: Contract) {
   const created = sample(input, rows.length + 1);
   rows = [...rows, created];
   return created.id;
+}
+
+export type Tenant = {
+  contracts: Contract[];
+  charges: { id: number; period: string; number: string; total: number; dueDate: string; status: string }[];
+  tickets: { id: number; title: string; status: string }[];
+};
+
+export async function fetchTenant(clientId: number, signal: AbortSignal): Promise<Tenant> {
+  if (!demo) return apiRequest<Tenant>(path + '/tenants/' + clientId, { signal });
+  return { contracts: rows.filter(c => c.clientId === clientId), charges: [], tickets: [] };
+}
+
+export async function endRental(contract: Contract) {
+  if (!demo) return apiRequest<number>(path + '/' + contract.id + '/end', {
+    method: 'POST', body: JSON.stringify({ expectedEndDate: contract.endDate }),
+  });
+  rows = rows.map(r => r.id === contract.id ? { ...r, status: 'Ended', daysLeft: null } : r);
+  return contract.id;
 }

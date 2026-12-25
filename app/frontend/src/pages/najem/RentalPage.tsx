@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Alert, Button, Chip, LinearProgress, Paper, Stack, Tab, Tabs, Table, TableBody,
   TableCell, TableContainer, TableHead, TableRow, Typography } from '@mui/material';
 import { demo, loadRentals, type Contract, type Options } from '../../api/najem';
+import { TenantDialog, EndDialog } from './RentalDialogs';
 import { RentalForm } from './RentalForm';
 
 const cash = new Intl.NumberFormat('pl-PL', { style: 'currency', currency: 'PLN' });
@@ -22,6 +23,8 @@ export function RentalPage() {
   const [data, setData] = useState<[Contract[], Options]>();
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
+  const [tenant, setTenant] = useState<Contract>();
+  const [closing, setClosing] = useState<Contract>();
   const [editing, setEditing] = useState<Contract | 'new'>();
   useEffect(() => {
     const controller = new AbortController();
@@ -74,7 +77,7 @@ export function RentalPage() {
             <TableCell key={h}>{h}</TableCell>)}</TableRow></TableHead>
           <TableBody>{groups[filter].map(c => <TableRow key={c.id}>
             <TableCell><strong>{c.number}</strong><br />{c.unit}</TableCell>
-            <TableCell>{c.client}</TableCell>
+            <TableCell><Button onClick={() => setTenant(c)}>{c.client}</Button></TableCell>
             <TableCell>{date(c.startDate)} – {date(c.endDate)}</TableCell>
             <TableCell>{cash.format(c.rent)}</TableCell>
             <TableCell><Stack spacing={0.5} sx={{ alignItems: 'start' }}>
@@ -82,12 +85,22 @@ export function RentalPage() {
                 ? 'warning' : ending(c) ? 'info' : 'default'} />
               {c.overdue && <Chip size="small" color="error" label="Zaległość" />}
             </Stack></TableCell>
-            <TableCell>{options?.canEdit && c.status === 'Active' && <Button onClick={() => setEditing(c)}>Przedłuż</Button>}</TableCell>
+            <TableCell>{options?.canEdit && c.status === 'Active' && <Stack>
+              <Button onClick={() => setEditing(c)}>Przedłuż</Button>
+              <Button color="error" onClick={() => setClosing(c)}>Zakończ</Button>
+            </Stack>}</TableCell>
           </TableRow>)}</TableBody>
         </Table>
       </TableContainer>
       {!groups[filter].length && <Typography sx={{ p: 3 }}>Brak umów dla wybranego filtra.</Typography>}
     </Paper>}
+    {tenant && <TenantDialog contract={tenant} close={() => setTenant(undefined)} />}
+    {closing && <EndDialog contract={closing} close={() => setClosing(undefined)} saved={() => {
+      setClosing(undefined);
+      setMessage('Zakończono umowę.');
+      setFilter(0);
+      refresh();
+    }} />}
     {editing && options && <RentalForm current={editing === 'new' ? undefined : editing}
       options={options} close={() => setEditing(undefined)} saved={() => {
         setMessage(editing === 'new' ? 'Dodano umowę.' : 'Przedłużono umowę.');

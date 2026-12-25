@@ -1,3 +1,6 @@
+using Microsoft.IdentityModel.Tokens;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Cryptography;
 using System.Net.Http.Json;
 using System.Security.Claims;
 using System.Text.Json;
@@ -10,6 +13,21 @@ using LokalHub.Api.Models.Enums;
 using LokalHub.Api.Services;
 using Microsoft.EntityFrameworkCore;
 
+if (args.Contains("--smtp-local"))
+{
+    var config = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+    {
+        ["RentalReminders:From"] = "test@example.invalid",
+        ["RentalReminders:To"] = "rental@example.invalid",
+        ["RentalReminders:Host"] = "127.0.0.1",
+        ["RentalReminders:Port"] = "25877"
+    }).Build();
+    var mail = new RentalMailer(config);
+    foreach (var days in new[] {60, 30})
+        await mail.SendAsync(123, new DateOnly(2030, 3, 31), days, default);
+    return;
+}
+
 // Test host only. Use an isolated MySQL process on loopback with an empty data directory.
 var database = "lh28_test_" + Guid.NewGuid().ToString("N");
 var connection = $"Server=127.0.0.1;Port=33987;User ID=root;Database={database};Pooling=false";
@@ -20,14 +38,17 @@ builder.Services.AddDbContext<AppDbContext>(o => o.UseMySQL(connection));
 builder.Services.AddScoped<RentalContractService>();
 builder.Services.AddControllers().AddApplicationPart(typeof(RentalContractsController).Assembly)
     .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
-await using var app = builder.Build();
-string? role = null;
-app.Use(async (context, next) =>
+var key = new SymmetricSecurityKey(RandomNumberGenerator.GetBytes(32));
+builder.Services.AddAuthentication("Bearer").AddJwtBearer(o =>
 {
-    if (role != null)
-        context.User = new ClaimsPrincipal(new ClaimsIdentity(new[] { new Claim(ClaimTypes.Role, role) }, "Fixture"));
-    await next();
+    o.TokenValidationParameters = new TokenValidationParameters
+    {
+        ValidIssuer = "lh-test", ValidAudience = "rental-test", IssuerSigningKey = key,
+        ValidateIssuerSigningKey = true, ValidateLifetime = true, ClockSkew = TimeSpan.Zero
+    };
 });
+await using var app = builder.Build();
+app.UseAuthentication();
 app.MapControllers();
 var runBrowser = Environment.GetEnvironmentVariable("LH_BROWSER") == "1";
 if (runBrowser)
@@ -69,12 +90,24 @@ var input=new CreateRental("N1",units[0].Id,client.Id,today.AddDays(-10),end,250
 Task<HttpResponseMessage> Create(CreateRental c)=>http.PostAsJsonAsync("",c);
 async Task<UnitStatus> Status(int index)=>await db.Units.AsNoTracking().Where(u=>u.Id==units[index].Id).Select(u=>u.Status).SingleAsync();
 await Expect(http.GetAsync(""),401,"anonymous");
-role="Klient";
+void SignIn(string role, int minutes = 10, string audience = "rental-test")
+{
+    var jwt = new JwtSecurityToken("lh-test", audience, new[]{new Claim("role", role)},
+        expires: DateTime.UtcNow.AddMinutes(minutes),
+        signingCredentials: new SigningCredentials(key, SecurityAlgorithms.HmacSha256));
+    http.DefaultRequestHeaders.Authorization = new("Bearer", new JwtSecurityTokenHandler().WriteToken(jwt));
+}
+SignIn("Administrator", -1);
+await Expect(http.GetAsync(""),401,"expired JWT");
+SignIn("Administrator", audience: "other");
+await Expect(http.GetAsync(""),401,"wrong JWT audience");
+SignIn("Klient");
 await Expect(http.GetAsync(""),403,"client");
-role="Zarząd";
+SignIn("Zarząd");
 await Expect(http.GetAsync(""),200,"board");
 await Expect(Create(input),403,"board write");
-role="Opiekun najmu";
+Check(!(await http.GetFromJsonAsync<JsonElement>("options")).GetProperty("canEdit").GetBoolean(),"read-only options");
+SignIn("Opiekun najmu");
 var options=await http.GetFromJsonAsync<JsonElement>("options");
 Check(options.GetProperty("units").GetArrayLength()==3,"rental options");
 await Expect(Create(input with { EndDate=input.StartDate }),400,"dates");
@@ -111,6 +144,13 @@ await Expect(End(),200,"approved return");
 Check(await Status(0)==UnitStatus.Available,"released");
 await Expect(End(),409,"repeated end");
 Check(await db.UnitHistory.CountAsync(h=>h.UnitId==units[0].Id)==3,"history");
+db.RentCharges.Add(new RentCharge { RentalContractId=id, Period="2025-01", DueDate=today.AddDays(-1), Rent=2500 });
+db.Tickets.Add(new Ticket { ClientId=client.Id, UnitId=units[0].Id, Title="Test", CreatedAt=DateTime.UtcNow });
+await db.SaveChangesAsync();
+Check((await http.GetFromJsonAsync<RentalRow[]>("?overdue=true"))!.Single().Id==id,"overdue filter");
+var tenant = await http.GetFromJsonAsync<JsonElement>("tenants/"+client.Id);
+Check(tenant.GetProperty("charges").GetArrayLength()==1 && tenant.GetProperty("tickets").GetArrayLength()==1,"tenant ledger");
+await Expect(http.GetAsync("tenants/99999"),404,"missing tenant");
 var sink = new TestMailer();
 var reminders = new RentalReminders(db, sink, app.Services.GetRequiredService<ILogger<RentalReminders>>());
 var activeId = await db.RentalContracts.Where(c=>c.UnitId==units[1].Id).Select(c=>c.Id).SingleAsync();
@@ -127,6 +167,7 @@ Check(sink.Messages.SequenceEqual(new[]{(activeId,60),(activeId,30)}),"new 30-da
 if (runBrowser)
 {
     var start = new System.Diagnostics.ProcessStartInfo("python") { UseShellExecute=false };
+    start.Environment["LH_TEST_TOKEN"] = http.DefaultRequestHeaders.Authorization!.Parameter;
     start.ArgumentList.Add("tests/rental_browser.py");
     start.ArgumentList.Add(app.Urls.Single());
     using var browser = System.Diagnostics.Process.Start(start)!;
