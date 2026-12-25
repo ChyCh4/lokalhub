@@ -15,6 +15,13 @@ builder.Services.AddDbContext<AppDbContext>(options => options.UseMySQL(connecti
 builder.Services.AddScoped<ClientService>();
 builder.Services.AddScoped<ReservationService>();
 builder.Services.AddScoped<TicketService>();
+builder.Services.AddScoped<RentalContractService>();
+if (builder.Configuration.GetValue<bool>("RentalReminders:Enabled"))
+{
+    builder.Services.AddScoped<RentalReminders>();
+    builder.Services.AddSingleton<IRentalMailer, RentalMailer>();
+    builder.Services.AddHostedService<RentalReminderWorker>();
+}
 builder.Services.AddHostedService<ReservationExpirationBackgroundService>();
 
 builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>

@@ -1,3 +1,4 @@
+import { RentalPage } from './pages/najem/RentalPage';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { CssBaseline, ThemeProvider } from '@mui/material';
 import { appTheme } from './theme/theme';
@@ -43,16 +44,7 @@ export function App() {
               }
             />
             <Route path="/sprzedaz" element={<SalesPage />} />
-            <Route
-              path="/najem"
-              element={
-                <PlaceholderPage
-                  title="Najem: najemcy i umowy"
-                  owner="Igor Mierzejek"
-                  description="Ewidencja najemców oraz obsługa umów najmu lokali."
-                />
-              }
-            />
+            <Route path="/najem" element={<RentalPage />} />
             <Route
               path="/rozliczenia"
               element={
